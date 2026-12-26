@@ -1,0 +1,170 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5443d9"><link rel="apple-touch-icon" href="icon-192.png"><title>Calculator Applications Practice</title>
+<meta name="claude:search" content="TMSCA/UIL Calculator Applications practice for grades 9-12. Take a timed 70-question, 30-minute practice test with contest scoring, or drill one question type with instant feedback.">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#161a2e;--mute:#5d6681;--q:#eef0ff;--key:#5443d9;--line:#dfe2f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1220;--card:#191e31;--ink:#eceefa;--mute:#a2a9c4;--q:#232947;--key:#7565f0;--line:#31385a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1220;--card:#191e31;--ink:#eceefa;--mute:#a2a9c4;--q:#232947;--key:#7565f0;--line:#31385a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-rounded,"Segoe UI",system-ui,sans-serif}
+header,main{max-width:920px;margin:auto;padding:14px 16px}
+header{display:flex;align-items:center;gap:12px}header b{margin-right:auto;font-size:1.15rem}header svg{flex:none}
+h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em}h2{margin-top:32px}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+button{cursor:pointer;box-shadow:0 2px 8px #1a1e3c14}button:hover{border-color:var(--key)}
+.go{background:var(--key);border-color:var(--key);color:#fff}
+:focus-visible{outline:3px solid var(--key)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.lcd{background:var(--q);border-radius:14px;overflow-x:auto}
+.r{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,240px);gap:10px;margin:10px 0}.r .lcd{padding:14px}
+.a{display:flex;flex-direction:column;justify-content:center;gap:4px}.a input{width:100%;box-sizing:border-box}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;white-space:nowrap}.fr>span{padding:2px 8px}.fr>span+span{border-top:2px solid}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2;padding:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.cards button{text-align:left;padding:16px;border-radius:16px}.cards small{display:block;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:340px}.box input{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+svg{max-width:100%;fill:none;stroke:currentColor;stroke-width:2}.lcd svg{display:block}svg text{fill:currentColor;stroke:none;font-size:15px}
+.mute{color:var(--mute)}
+</style>
+<header><b>Calc Apps Practice</b><button id="who" onclick="account(this)">Log in</button><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Calculator logo" style="stroke:none"><rect width="48" height="48" rx="12" fill="#5443d9"/><rect x="11" y="9" width="26" height="10" rx="3" fill="#fff"/><rect x="11.0" y="24" width="7" height="6" rx="2" fill="#c9c4ff"/><rect x="11.0" y="33" width="7" height="6" rx="2" fill="#c9c4ff"/><rect x="20.5" y="24" width="7" height="6" rx="2" fill="#c9c4ff"/><rect x="20.5" y="33" width="7" height="6" rx="2" fill="#c9c4ff"/><rect x="30.0" y="24" width="7" height="6" rx="2" fill="#c9c4ff"/><rect x="30.0" y="33" width="7" height="6" rx="2" fill="#c9c4ff"/></svg></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),R=Math.random,PI=Math.PI;
+const n=(a,b)=>+(a+R()*(b-a)).toPrecision(3),k=(a,b)=>Math.floor(a+R()*(b-a+1)),sg=()=>R()<.5?-1:1;
+const f=v=>{let a=Math.abs(v),s;if(a&&(a<.001||a>=1e5)){let[m,e]=v.toExponential(2).split('e');s=m+'×10<sup>'+(+e)+'</sup>'}else s=v.toPrecision(3).replace(/\.$/,'');return s.replace('-','−')};
+const p=v=>v<0?'('+f(v)+')':f(v),F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+let W;const Q=(q,a,t,d)=>({q,a,t,d,w:W});
+const txt=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+const G=(body,q,a)=>Q(`<svg width="300" viewBox="0 0 300 200">${body}</svg>${q}`,a);
+const tri=(P,l)=>`<path d="M${P}Z"/>`+l.map(x=>txt(...x)).join('');
+const RT=(a,b,h)=>tri('40,30 40,165 250,165',[[5,100,a],[130,188,b],[150,85,h]])+'<path d="M40,150h15v15"/>';
+
+const T={
+'Basic arithmetic':['Key in left to right and use parentheses keys instead of writing middle results.',[
+()=>{let a=n(.1,9),b=n(.1,9),c=n(.1,9);W=`Add ${f(a)} + ${f(b)} inside parentheses, then × ${f(c)}.`;return Q(`(${f(a)} + ${f(b)}) × ${f(c)}`,(a+b)*c)},
+()=>{let a=n(5,9),b=n(1,4),c=n(1,3),d=n(.1,.9);W=`(${f(a)} − ${f(b)}) = ${f(a-b)}. Divide by ${f(c)}, then add ${f(d)}.`;return Q(`(${f(a)} − ${f(b)}) / (${f(c)}) + ${f(d)}`,(a-b)/c+d)},
+()=>{let a=n(10,90),b=n(1,5),c=n(10,90),d=n(1000,9000);W=`Multiply −${f(a)} × ${f(b)} × ${f(c)} = ${f(-a*b*c)}, then add ${f(d)}.`;return Q(`{(−${f(a)})(${f(b)})(${f(c)})} + ${f(d)}`,-a*b*c+d)}]],
+'Multi-step fractions':['Do the denominator first, store it, then divide the numerator by it.',[
+()=>{let a=n(.01,.09),b=n(.01,.09),c=n(.01,.09),d=n(.01,.09),e=sg()*n(1e-4,9e-4);W=`Denominator first: ${f(c+d*a)}; store it. Numerator: ${f(-a*b+e)}. Divide numerator by denominator.`;return Q(F(`(−${f(a)})(${f(b)}) + ${p(e)}`,`${f(c)} + (${f(d)})(${f(a)})`),(-a*b+e)/(c+d*a))},
+()=>{let a=n(100,900),b=n(100,900),c=n(.1,.9),d=n(10,99),e=n(300,900),g=n(1,9);W=`First fraction: ${f(a+b-e)} ÷ ${f(c*d)}. Second: ${f(g)} ÷ ${f(c+d)}. Add them.`;return Q(F(`${a} + ${b} − ${e}`,`(${f(c)})(${f(d)})`)+' + '+F(`${f(g)}`,`${f(c)} + ${f(d)}`),(a+b-e)/(c*d)+g/(c+d))},
+()=>{let a=n(1000,9000),b=n(1000,9000),c=n(100,900),d=n(.1,.9);W=`Numerator: ${a+b}² − ${c}² = ${f((a+b)**2-c*c)}. Denominator: ${c} × ${f(d)} × ${a+c} = ${f(c*d*(a+c))}. Divide.`;return Q(F(`(${a} + ${b})<sup>2</sup> − (${c})<sup>2</sup>`,`(${c})(${f(d)})(${a} + ${c})`),((a+b)**2-c*c)/(c*d*(a+c)))}]],
+'Reciprocals and roots':['Use 1/x and √x on the running result so you never retype.',[
+()=>{let a=n(1,9),b=n(1,9),c=n(.5,2);W=`1/(${f(a+b)}) = ${f(1/(a+b))}. Square ${f(c)} and take 1/x: ${f(1/c/c)}. Add.`;return Q(F(1,`${f(a)} + ${f(b)}`)+' + '+F(1,`(${f(c)})<sup>2</sup>`),1/(a+b)+1/c/c)},
+()=>{let a=n(1,30),b=n(1,9),c=n(10,99);W=`√${f(a+b)} = ${f(Math.sqrt(a+b))}. 1/√${f(c)} = ${f(1/Math.sqrt(c))}. Add.`;return Q(`√(${f(a)} + ${f(b)}) + 1/√(${f(c)})`,Math.sqrt(a+b)+1/Math.sqrt(c))},
+()=>{let a=n(2,19),b=k(3,7),c=k(2,9);W=`The ${b}th root of ${a}^${c} is ${a}^(${c}/${b}).`;return Q(`What is the ${b}th root of ${a} raised to the ${c}th power?`,a**(c/b))}]],
+'Powers, exponentials and logs':['Log is base 10 and Ln is base e. Check which one before you press it.',[
+()=>{let a=n(.2,1.5),b=n(.2,1.5),c=n(1,12);W=`Numerator: 10^(${f(a-b)}) + ${f(c)}. Denominator: 10^(${f((c+b)/10)}). Divide.`;return Q(F(`10<sup>${f(a)}</sup> × 10<sup>−${f(b)}</sup> + ${f(c)}`,`10<sup>(${f(c)} + ${f(b)})/10</sup>`),(10**(a-b)+c)/10**((c+b)/10))},
+()=>{let a=n(100,900),b=n(100,900),c=n(20,99);W=`Ln ${a+b} = ${f(Math.log(a+b))}; divide by ${f(c)}. Add Log ${a} = ${f(Math.log10(a))}.`;return Q(F(`Ln(${a} + ${b})`,f(c))+` + Log(${a})`,Math.log(a+b)/c+Math.log10(a))},
+()=>{let a=n(1000,9000),b=n(1000,9000),c=n(.1,.9);W=`Inside the log: ${b} × (${f(c)} + ${f(1/c)}) = ${f(b*(c+1/c))}. Take Log, then × −${a}.`;return Q(`(−${a}) Log{(${b})(${f(c)} + 1/${f(c)})}`,-a*Math.log10(b*(c+1/c)))},
+()=>{let a=n(.5,2),b=n(1,3);W=`Numerator: ${f(b+Math.exp(a))}. Denominator: ${f(b+Math.exp(-a))}. Divide.`;return Q(F(`${f(b)} + e<sup>${f(a)}</sup>`,`${f(b)} + e<sup>−${f(a)}</sup>`),(b+Math.exp(a))/(b+Math.exp(-a)))}]],
+'Trig and series':['Check DEG or RAD mode first. It is shown beside each problem.',[
+()=>{let a=n(20,80),b=n(2,6),c=n(10,70);W=`DEG mode. cos(${f(a/b)}°) ÷ sin(${f(c-131)}°).`;return Q('(deg) '+F(`cos{${a}°/${f(b)}}`,`sin{${c}° − 131°}`),Math.cos(a/b*PI/180)/Math.sin((c-131)*PI/180))},
+()=>{let a=n(1,9),b=n(.1,.9);W=`RAD mode. Inside: ${f(a+a*b)}. Then press arctan.`;return Q(`(rad) arctan{${f(a)} + (${f(a)})(${f(b)})}`,Math.atan(a+a*b))},
+()=>{let a=n(.2,1.4),b=n(2,8);W=`RAD mode. 1 − sin² = cos², so the answer is |cos(${f(a*b)})|.`;return Q(`(rad) √(1 − {sin(${f(a)} × ${f(b)})}<sup>2</sup>)`,Math.abs(Math.cos(a*b)))},
+()=>{let x=n(.2,.6);W=`Store ${x} as X, then key in 1 + X + X² + X⁴/8 − X⁵/15.`;return Q(`1 + ${x} + (${x})<sup>2</sup> + ${F(`(${x})<sup>4</sup>`,8)} − ${F(`(${x})<sup>5</sup>`,15)}`,1+x+x*x+x**4/8-x**5/15)}]],
+'Word problems':['Write the units beside each number and cancel them. Integer answers must be exact.',[
+()=>{let d=n(2.3,2.6);W=`Time = distance ÷ speed = ${d}×10⁵ ÷ 186,282.`;return Q(`Light travels 186,282 mi/s. How long does moonlight take to travel ${d}×10<sup>5</sup> miles? (s)`,d*1e5/186282)},
+()=>{let a=n(.6,.99),b=k(900,3000);W=`${b} ÷ ${a} = ${f(b/a)}. Keep only the whole number.`;return Q(`How many times can ${a} be divided into ${b} with a positive remainder? (integer)`,Math.floor(b/a),'int')},
+()=>{let a=k(30,90),b=k(20,60);W=`Similar triangles: shadow/height = ${b}/${a}. A meter is 39.37 in, so multiply 39.37 by that ratio.`;return Q(`A ${a}-ft tree casts a ${b}-ft shadow. How long is a vertical meterstick’s shadow, in inches?`,100/2.54*b/a)},
+()=>{let a=n(8,12),b=n(12,16);W=`Add the rates: 1/${a} + 1/${b}, then take 1/x.`;return Q(`One pump fills a pool in ${a} hr, another in ${b} hr. How many hours do they take together?`,1/(1/a+1/b))},
+()=>{let a=n(24,38),b=k(200,400);W=`Gallons needed = ${b} ÷ ${a} = ${f(b/a)}. Subtract the 2 you have.`;return Q(`A car gets ${a} mi/gal and has 2 gallons left. How many more gallons are needed to drive ${b} miles?`,b/a-2)},
+()=>{let d=k(24,38),r=k(400,800);W=`Speed = π × ${d} in × ${r} RPM × 60 min/hr ÷ 63,360 in/mi.`;return Q(`A truck wheel is ${d} inches across and turns at ${r} RPM. Find the speed in mph.`,PI*d*r*60/63360)}]],
+'Percent, money and SD':['Dollar answers need cents. For SD addition and subtraction, keep the coarsest decimal place.',[
+()=>{let o=k(10,35),c=k(5,40),t=8.25;W=`Amount paid = 300 − ${c}. Divide by 1.0825 to remove tax, then by ${(1-o/100).toFixed(2)} to undo the discount.`;return Q(`A bike is ${o}% off. With ${t}% tax, you get $${c}.00 change from $300. Find the original price. ($)`,(300-c)/1.0825/(1-o/100),'$')},
+()=>{let h=n(30,60),w=k(6,15);W=`${w} weeks = ${7*w} days. Percent left = 100 × 0.5^(${7*w}/${h}).`;return Q(`An isotope’s half-life is ${h} days. What percent remains after ${w} weeks?`,100*.5**(7*w/h))},
+()=>{let a=k(15,45),b=k(10,40);W=`Volume scales with height × diameter². (${1+a/100}) × (${1-b/100})² − 1, then × 100.`;return Q(`A cone’s height increases ${a}% and its diameter decreases ${b}%. Find the percent change in volume.`,100*((1+a/100)*(1-b/100)**2-1))},
+()=>{let a=(k(7000,9500)/100),b=(k(121,295)/100),v=a-b*8.34;W=`Water removed weighs ${b.toFixed(2)} × 8.34. Subtract it from ${a.toFixed(2)} and round to tenths.`;return Q(`A bottle of water weighs <u>${a.toFixed(2)}</u> lb. <u>${b.toFixed(2)}</u> gal at <u>8.34</u> lb/gal is poured out of it. New weight in lb? (SD)`,v,'sd',3)}]],
+'Geometry: plane figures':['Right triangle: find the side you need with SOH-CAH-TOA before the area.',[
+()=>{let a=n(2,90);W=`Area = πr², so C = 2√(π × ${a}).`;return G(`<circle cx="150" cy="100" r="80"/>`+txt(110,105,'Area = '+a),'Circumference = ?',2*Math.sqrt(PI*a))},
+()=>{let a=n(50,99),b=n(30,49);W=`Area = base × perpendicular height = ${a} × ${b-5}.`;return G(`<path d="M80,40H280L220,160H20Z M80,40V160"/>`+txt(120,185,a)+txt(240,110,b)+txt(85,110,b-5),'Area = ?',a*(b-5))},
+()=>{let t=n(.4,1.1),b=n(.5,9);W=`tan(${t}) = ${b} ÷ leg, so leg = ${b} ÷ tan(${t}) in RAD mode.`;return G(RT('?',b,'')+txt(48,58,t+' rad'),'Find the missing leg.',b/Math.tan(t))},
+()=>{let a=n(40,99),h=n(110,200);W=`Other leg = √(${h}² − ${a}²). Area = half the product of the legs.`;return G(RT(a,'',h),'Area = ?',a*Math.sqrt(h*h-a*a)/2)}]],
+'Geometry: solids':['Total surface area includes every face. Write the formula before plugging in.',[
+()=>{let r=n(5,15),h=n(15,30);W=`Slant s = √(${r}² + ${h}²). Total area = πr(r + s).`;return G(`<path d="M60,160L150,20L240,160"/><ellipse cx="150" cy="160" rx="90" ry="18"/><path d="M150,160H240M150,160V20" stroke-dasharray="4"/>`+txt(185,155,r)+txt(100,100,h),'Total surface area of the cone = ?',PI*r*(r+Math.hypot(r,h)))},
+()=>{let b=n(15,20),h=n(10,14),l=n(20,30);W=`Volume = ½ × ${b} × ${h} × ${l}.`;return G(tri('30,160 90,60 150,160',[[70,185,b],[95,130,h],[210,120,l]])+'<path d="M90,60L210,30 270,130 150,160M90,60V160"/>','Volume of the triangular prism = ?',b*h*l/2)},
+()=>{let v=n(2000,9900),h=n(10,30);W=`V = e²h/3, so e = √(3 × ${v} ÷ ${h}).`;return G(`<path d="M60,160H220L260,120M60,160L160,30 220,160M160,30L260,120"/>`+txt(165,110,h),`Square pyramid volume = ${v}, height = ${h}. Base edge = ?`,Math.sqrt(3*v/h))}]],
+'Geometry: composite':['Split the figure into shapes you know, then add or subtract.',[
+()=>{let a=n(200,900);W=`The triangle is half the square, so shaded = s²/2 and s = √(2 × ${a}).`;return G(`<path d="M80,30h140v140H80Z M80,170L150,30 220,170"/>`+txt(95,60,'Shaded = '+a)+txt(145,190,'?'),`A square has a triangle from its base to the top midpoint removed. The shaded area is ${a}. Side = ?`,Math.sqrt(2*a))},
+()=>{let m=n(40,90);W=`AM² = s² + (s/2)², so s = 2 × ${m} ÷ √5.`;return G(`<path d="M80,30h140v140H80ZM80,30L220,100"/>`+txt(65,30,'A')+txt(228,105,'M')+txt(130,130,'AM = '+m),'M is the midpoint of a square side and A is the opposite corner. Side = ?',2*m/Math.sqrt(5))},
+()=>{let c=n(500,2000),t=n(50,70);W=`The angle opposite the diameter is 90°. Legs are ${c}cos${t}° and ${c}sin${t}°; take half their product.`;return G(`<path d="M50,150A100,100 0 0 1 250,150Z M50,150L${150+100*Math.cos(2*t*PI/180)},${150-100*Math.sin(2*t*PI/180)} 250,150"/>`+txt(80,140,t+'°')+txt(140,175,c),`A right triangle is inscribed in a semicircle of diameter ${c}, with one angle ${t}°. Triangle area = ?`,c*c*Math.sin(t*PI/180)*Math.cos(t*PI/180)/2)}]],
+'Advanced applications':['Know the appendix formulas for trajectories, matrices and growth.',[
+()=>{let a=n(2,4),c=k(5,9);W=`Cosine is smallest at −1, so y = ${c} − ${a}.`;return Q(`Find the minimum value of y = ${a} cos(kx − π/6) + ${c}.`,c-a)},
+()=>{let [a,b,c,d,g,h]=[1,2,3,4,5,6].map(()=>k(5,19));W=`det = ad − bc. det A = ${(a+10)*(d+10)-b*c}, det B = ${(g+10)*17-4*h}. Divide.`;return Q(`A = [${a+10} ${b}; ${c} ${d+10}], B = [${g+10} ${h}; 4 17]. Find det A / det B (rows split by “;”).`,((a+10)*(d+10)-b*c)/((g+10)*17-4*h))},
+()=>{let v=k(30,60),t=k(25,50),s=v*5280/3600,r=t*PI/180,g=32.174,u=s*Math.sin(r);W=`v = ${f(s)} ft/s. Solve −6 = v sinθ·t − 16.087t² for t, then distance = v cosθ·t.`;return Q(`A ball is thrown at ${v} mph from 6 ft high, ${t}° above horizontal. How far away does it land? (ft)`,s*Math.cos(r)*(u+Math.sqrt(u*u+12*g))/g)},
+()=>{let e=k(2000,4000);W=`Log of the answer = ${e} × Log(5.88×10¹²) = ${(e*Math.log10(5.88e12)).toFixed(4)}. Whole part is the exponent; 10^(decimal part) is the mantissa.`;return Q(`What is 5.88×10<sup>12</sup> raised to the ${e}th power?`,e*Math.log10(5.88e12),'big')},
+()=>{let d=k(2,6),r=k(2,8),m=k(5,20)*10000;W=`Growth per hour = ${m} × Ln2 ÷ (${d} × 24). Divide by ${r} bugs per bird.`;return Q(`${m} bugs double every ${d} days. A bird eats ${r} bugs per hour, all day. How many birds keep the population constant?`,m*Math.LN2/d/(24*r))},
+()=>{let v=n(1.1,3);W=`The integral of x·e^(−kx) from 0 to ∞ is 1/k², with k = ${v}.`;return Q(`Find the area under y = x·e<sup>−${v}x</sup> from 0 to ∞.`,1/v/v)}]]};
+// scalene triangle
+T['Geometry: plane figures'][1].push(()=>{let a=n(50,99),b=n(30,90),t=n(.4,2);W=`Law of Cosines: √(a² + b² − 2ab cos C) with ${a}, ${b} and ${t} rad.`;return G(tri('30,170 150,30 280,170',[[60,95,a],[225,95,b],[136,70,t+' rad'],[150,190,'?']]),'Find the third side.',Math.sqrt(a*a+b*b-2*a*b*Math.cos(t)))});
+const names=Object.keys(T),bag={};
+function make(c){let l=T[names[c]][1],q;do{if(!bag[c]?.length)bag[c]=l.map((_,i)=>i).sort(()=>R()-.5);q=l[bag[c].pop()]()}while(!isFinite(q.a)||!q.a);q.c=c;return q}
+// question numbers in contest order: [category,count]
+const plan=[[0,5],[5,3],[7,2],[1,5],[5,3],[7,2],[2,5],[6,3],[8,2],[1,5],[6,3],[7,1],[8,1],[3,2],[4,3],[5,3],[9,2],[3,5],[10,3],[9,2],[10,3],[9,2],[4,5]];
+
+function grade(q,s){s=s.replace(/[\s,$]/g,'').replace(/−|–/g,'-');
+let m=s.match(/^([+-]?(\d+\.?\d*|\.\d+))(?:(?:e|[x×*]10\^?)([+-]?\d+))?$/i);if(!m)return false;
+if(q.t=='int')return /^-?\d+$/.test(s)&&+s==q.a;
+if(q.t=='$')return /\.\d\d$/.test(s)&&Math.abs(+s-q.a)<=.0151;
+let N=q.d||3,D=m[1].replace(/[+-]/,''),dot=D.includes('.');D=D.replace('.','').replace(/^0+/,'');if(!dot)while(D.length>N&&D.endsWith('0'))D=D.slice(0,-1);
+if(D.length!=N)return false;
+let e=+(m[3]||0),L=q.t=='big'?q.a:Math.log10(Math.abs(q.a));
+if(q.t!='big'&&Math.sign(+m[1])!=Math.sign(q.a))return false;
+let E=Math.floor(L),want=+(10**(L-E)).toFixed(N-1),got=Math.abs(+m[1])*10**(e-E);
+return Math.abs(got-want)<=1.001*10**(1-N)}
+function show(q){if(q.t=='int')return q.a;if(q.t=='$')return '$'+q.a.toFixed(2);if(q.t=='big'){let E=Math.floor(q.a);return (10**(q.a-E)).toFixed(2)+'×10<sup>'+E+'</sup>'}if(q.d){let s=q.a.toPrecision(q.d);return s+' ('+q.d+'SD)'}return f(q.a)}
+
+let S,tick;
+const note='<p class="mute">Answer with 3 significant digits (1.23) or scientific notation (1.23x10^0). Integer, $ and SD problems follow contest rules. Enter goes to the next box, Shift+Enter goes back.</p>';
+const clockText=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let users=store.get('users')||{},me=store.get('me');if(!users[me])me=null;let guest=store.get('guest')||{};
+const data=()=>me?users[me].data:guest,keep=()=>me?store.set('users',users):store.set('guest',guest);
+const load=k=>data()[k]||0,save=(k,v)=>{data()[k]=v;keep()};
+function log(what,result){(data().log||=[]).unshift([new Date().toLocaleDateString(),what,result]);data().log.length=Math.min(data().log.length,20);keep()}
+async function hash(t){if(!crypto.subtle)return btoa(encodeURIComponent(t));return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].join('.')}
+const label=()=>$('#who').textContent=me?'Log out '+me:'Log in';
+function account(b){if(S)return arm(b,'Quit test?',()=>{home();label();account(b)});clearInterval(tick);
+if(me){me=null;store.set('me',me);label();return home()}
+app.innerHTML=`<div class="box"><h2 style="margin-top:0">Log in or sign up</h2><input id="u" placeholder="Username" aria-label="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" aria-label="Password"><div class="row"><button class="go" onclick="enter(false)">Log in</button><button onclick="enter(true)">Sign up</button><button onclick="home()">Cancel</button></div><p id="msg" role="alert"></p><p class="mute">Accounts and scores are saved on this device only. Don’t reuse an important password.</p></div>`;
+$('#pw').onkeydown=e=>{if(e.key=='Enter')enter(false)};$('#u').focus()}
+async function enter(isNew){const u=$('#u').value.trim(),pw=$('#pw').value,msg=t=>$('#msg').textContent=t;
+if(!u||pw.length<4)return msg('Enter a username and a password of at least 4 characters.');
+const has=Object.hasOwn(users,u);if(isNew&&has)return msg('That username is taken on this device.');if(!isNew&&!has)return msg('No account by that name here. Choose Sign up.');
+if(u in Object.prototype)return msg('Choose a different username.');
+const salt=isNew?String(Math.random()):users[u].salt,h=await hash(salt+pw);
+if(isNew){users[u]={salt,h,data:{}};store.set('users',users)}else if(users[u].h!==h)return msg('Wrong password.');
+me=u;store.set('me',me);label();home()}
+const history_=()=>{const l=data().log||[];return `<h2>${me?'Your':'Guest'} scores</h2>`+(l.length?`<div class="box" id="hist" style="max-width:none"></div>`:'<p class="mute">No scores yet.</p>')}
+const sci=q=>q.t||q.d?show(q):f(q.a)+(Math.abs(q.a)>=.001&&Math.abs(q.a)<1e5?' or '+q.a.toExponential(2).replace(/e\+?(.*)/,'×10^$1'):'');
+const groups=[['Computation',[0,1,2,3,4]],['Applications',[5,6,10]],['Geometry',[7,8,9]]];
+function home(){clearInterval(tick);S=null;const best=load('best');
+app.innerHTML=`<h1>Calculator Applications practice</h1><p>TMSCA/UIL contest practice for grades 9–12.</p>
+<h2>Practice test</h2><p>70 problems, 30 minutes. +5 per correct answer, −2 for each wrong or skipped one up to your last answer.</p><div class="row"><button class="go" onclick="start()">Start practice test</button>${best?`<span>Best score: ${best}</span>`:''}</div>
+<h2>Number crunchers</h2><p>Computation only, against the clock. A time counts as a personal best when every answer is correct.</p><div class="cards">${[3,5,10].map(m=>`<button onclick="crunch(${m})">${m} questions<small>Best: ${load('nc'+m)?clockText(load('nc'+m)):'none yet'}</small></button>`).join('')}</div>
+<h2>Practice by type</h2>${groups.map(([g,l])=>`<h3>${g}</h3><div class="cards">${l.map(i=>`<button onclick="drill(${i})">${names[i]}<small>${T[names[i]][0]}</small></button>`).join('')}</div>`).join('')}`+history_();if($('#hist'))$('#hist').textContent=data().log.map(r=>r.join(' · ')).join('\n'),$('#hist').style.whiteSpace='pre-line';scrollTo(0,0)}
+const sheet=(qs,from=0)=>qs.map((q,i)=>`<div class="r"><div class="lcd"><b>${from+i+1}.</b> ${q.q}</div><div class="a"><input autocomplete="off" aria-label="Answer ${from+i+1}" placeholder="Answer ${from+i+1}"><div></div></div></div>`).join('');
+const boxes=()=>[...document.querySelectorAll('.a input')];
+function wire(onEnter){boxes().forEach((b,i,all)=>b.onkeydown=e=>{if(e.key!='Enter')return;e.preventDefault();if(e.shiftKey){all[i-1]?.focus();return}onEnter?.(i);const x=all[i+1];x?x.focus():$('#sub').focus()})}
+function page(qs,title,limit){clearInterval(tick);const t0=Date.now();S={qs,limit,t0};
+app.innerHTML=`<div class="row bar"><button onclick="leave(this)">Home</button><b>${title}</b><span id="time" class="lcd" style="min-height:0;padding:4px 12px"></span><button class="go" id="sub" style="margin-left:auto" onclick="early(this)">Submit</button></div>${note}${sheet(qs)}`;
+const run=()=>{const s=(Date.now()-t0)/1000|0;$('#time').textContent=clockText(limit?Math.max(0,limit-s):s);if(limit&&s>=limit)finish()};
+tick=setInterval(run,250);run();scrollTo(0,0);boxes()[0].focus({preventScroll:true})}
+function start(){page(plan.flatMap(([c,m])=>Array.from({length:m},()=>make(c))),'Practice test',1800);wire()}
+function crunch(m){page(Array.from({length:m},(_,i)=>make((i+k(0,4))%5)),m+' number crunchers',0);wire(i=>{if(i==m-1&&boxes().every(b=>b.value.trim()))finish()})}
+function arm(b,text,fn){if(b.dataset.ok)return fn();b.dataset.ok=1;const old=b.textContent;b.textContent=text;setTimeout(()=>{delete b.dataset.ok;b.textContent=old},3000)}
+function early(b){arm(b,'Confirm submit',finish)}
+function leave(b){arm(b,'Quit without saving?',home)}
+function finish(){clearInterval(tick);const ans=boxes().map(b=>b.value.trim()),{qs,limit,t0}=S,secs=Math.round((Date.now()-t0)/1000);
+S=null;let last=-1;ans.forEach((a,i)=>{if(a)last=i});let right=0,lost=0;
+const rows=qs.map((q,i)=>{const ok=ans[i]&&grade(q,ans[i]);if(ok)right++;else if(i<=last)lost++;
+return `<div class="r"><div class="lcd"><b>${i+1}.</b> ${q.q}</div><div class="a">${ok?'✅ Correct':ans[i]?'❌ Wrong':i<=last?'❌ Skipped':'Not reached'}<span>You: <span class="u"></span></span></div></div><p><b>How to solve:</b> ${q.w} <b>Answer: ${sci(q)}</b></p>`}).join('');
+let head;if(limit){const score=5*right-2*lost;if(!load('best')||score>load('best'))save('best',score);log('Practice test','score '+score);head=`<h1>Score: ${score}</h1><p>${right} correct, ${lost} wrong or skipped.</p>`}
+else{const m=qs.length,old=load('nc'+m),all=right==m,pb=all&&(!old||secs<old);if(pb)save('nc'+m,Math.max(1,secs));log(m+' crunchers',clockText(secs)+', '+right+'/'+m+' correct');head=`<h1>Time: ${clockText(secs)}</h1><p>${right} of ${m} correct. ${pb?'New personal best!':all?'Your best is '+clockText(old)+'.':'Get all of them right to record a time.'}</p><button onclick="crunch(${m})">Try again</button>`}
+app.innerHTML=head+`<div class="row"><button class="go" onclick="home()">Back to home</button></div><h2>Review</h2>${rows}`;
+document.querySelectorAll('.u').forEach((e,i)=>e.textContent=ans[i]||'none');scrollTo(0,0)}
+function drill(c){clearInterval(tick);const qs=Array.from({length:5},()=>make(c));
+app.innerHTML=`<div class="row"><button onclick="home()">Home</button><b>${names[c]}</b></div><p>${T[names[c]][0]}</p>${note}${sheet(qs)}<div class="row"><button class="go" id="sub" onclick="drill(${c})">5 new questions</button></div>`;
+const check=i=>{const b=boxes()[i];if(!b.value.trim())return;const q=qs[i];b.nextElementSibling.innerHTML=(grade(q,b.value)?'✅ Correct. ':'❌ Answer: '+sci(q)+'. ')+'<br><small>'+q.w+'</small>'};
+wire(check);boxes().forEach((b,i)=>b.onchange=()=>check(i));scrollTo(0,0);boxes()[0].focus({preventScroll:true})}
+label();home();
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
