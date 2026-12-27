@@ -1,9 +1,11 @@
 const fs=require('fs');
 fs.mkdirSync('public',{recursive:true});
-for(const f of['manifest.json','sw.js','social.js'])fs.copyFileSync(f,'public/'+f);
+for(const f of['manifest.json','sw.js','social.js','theme.js','theme.css'])fs.copyFileSync(f,'public/'+f);
 const mark="<script>if('serviceWorker'";
-const html=fs.readFileSync('index.html','utf8');
-if(!html.includes(mark))throw new Error('marker missing');
-fs.writeFileSync('public/index.html',html.replace(mark,()=>'<script src="social.js"></script>\n'+mark));
+let html=fs.readFileSync('index.html','utf8');
+if(!html.includes(mark)||!html.includes('</style>'))throw new Error('marker missing');
+html=html.replace('</style>',()=>'</style>\n<link rel="stylesheet" href="theme.css">');
+html=html.replace(mark,()=>'<script src="social.js"></script>\n<script src="theme.js"></script>\n'+mark);
+fs.writeFileSync('public/index.html',html);
 process.chdir('public');
 require('./icons.js');

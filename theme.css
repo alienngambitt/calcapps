@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;800;900&display=swap');
+:root{--bg:#eeeff5;--card:#fff;--ink:#22243a;--mute:#666b85;--q:#f3f4ff;--key:#4652e0;--line:#d9dbe8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#262522;--card:#33312e;--ink:#f2f1ee;--mute:#b4b1ab;--q:#403d39;--key:#7c86ff;--line:#1b1a18}}
+body{font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:500;padding-left:210px}
+h1,h2,h3,header b{font-weight:900}
+button{font-weight:800;border-width:0 0 4px;border-style:solid;border-color:var(--line)}
+button:active{transform:translateY(2px);border-bottom-width:2px}
+.go{background:#5b9e36;border-color:#3f7524;color:#fff}
+input{border-width:2px}.r .lcd,.box{border:2px solid var(--line)}
+#side{position:fixed;top:0;bottom:0;left:0;width:210px;box-sizing:border-box;background:#1f1e1b;display:flex;flex-direction:column;gap:4px;padding:calc(16px + env(safe-area-inset-top,0px)) 10px;z-index:20;overflow:auto}
+#side button{background:none;border:0;box-shadow:none;color:#e8e6e1;text-align:left;white-space:nowrap}
+#side button:hover{background:#38362f}
+#app>h1{background:linear-gradient(120deg,#3a45c9,#7b4fd6);color:#fff;border-radius:20px;padding:28px 24px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.cards .tile{display:flex;flex-direction:column;text-align:left;padding:8px 8px 12px;gap:4px}
+.tile:hover{transform:translateY(-4px)}
+.tile i{display:grid;place-items:center;height:96px;border-radius:12px;font:900 2.6rem Nunito,sans-serif;color:#fff;background:linear-gradient(140deg,#4652e0,#8a6bf0)}
+.tile:nth-child(2n) i{background:linear-gradient(140deg,#3f8f2e,#8cc152)}
+.tile:nth-child(3n) i{background:linear-gradient(140deg,#d1481f,#f2a024)}
+.tile small{font-weight:500}
+main .row:has(>b:first-child){background:var(--card);border-radius:12px;padding:8px 14px}
+@media(max-width:800px){body{padding-left:0;padding-bottom:72px}
+#side{top:auto;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#side button{flex:none;font-size:.85rem}}
