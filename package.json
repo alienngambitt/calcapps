@@ -2,6 +2,14 @@
   "name": "calc-apps",
   "private": true,
   "packageManager": "npm@11.0.0",
-  "scripts": { "test": "node test.js" },
-  "devDependencies": { "turbo": "^2.11.7" }
+  "scripts": {
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "turbo": "^2.11.7"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
 }
